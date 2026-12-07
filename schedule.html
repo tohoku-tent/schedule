@@ -495,7 +495,11 @@ const HOLIDAYS={
 };
 const ROWS=['吉成','穐元','真壁','敏美','縫製','その他','休み'];
 // 各行の最低段数（予定がこれを超えた日は自動で伸びる）
+// 繁忙期（4月〜11月）は穐元・真壁を5段、閑散期（12月〜3月）は吉成と同じ3段にする
 const MIN_LANES={吉成:3,穐元:5,真壁:5,敏美:2,縫製:2,その他:2,休み:2};
+const MIN_LANES_OFF={吉成:3,穐元:3,真壁:3,敏美:2,縫製:2,その他:2,休み:2};
+const BUSY_MONTHS=[4,5,6,7,8,9,10,11];
+function minLanesOf(row,m){return (BUSY_MONTHS.indexOf(m)>=0?MIN_LANES:MIN_LANES_OFF)[row]||1;}
 const RCLASS={穐元:'eA',真壁:'eB',敏美:'eC',吉成:'eD',縫製:'eE',その他:'eF',休み:'eH'};
 const RCOLORS={
   穐元:{bg:'#ede9fe',bd:'#7c3aed'},真壁:{bg:'#d1fae5',bd:'#10b981'},
@@ -692,8 +696,8 @@ function renderCalendar(){
       matched.forEach(ev=>{const ln=laneOf[normTitle(ev.title)];if(slots[ln])slots.push(ev);else slots[ln]=ev;});
       let lastLane=-1;
       slots.forEach((ev,i)=>{if(ev)lastLane=i;});
-      // 行ごとの最低段数を確保（吉成・穐元・真壁=5段、敏美・縫製・その他・休み=2段）
-      const minLast=(MIN_LANES[row]||1)-1;
+      // 行ごとの最低段数を確保（繁忙期4〜11月は穐元・真壁=5段、閑散期12〜3月は吉成と同じ3段）
+      const minLast=minLanesOf(row,curMonth)-1;
       if(lastLane<minLast)lastLane=minLast;
       for(let i=0;i<=lastLane;i++){
         const ev=slots[i];
